@@ -22,7 +22,10 @@
 
 
 import os
+import glob
 from ._util import Util
+from ._cfg_client import ClientCfg
+from ._cfg_server import ServerCfg
 from ._data import CupsClasses, CupsPrinters
 
 
@@ -41,10 +44,10 @@ class CupsCfg:
         return os.path.isdir(self._path)
 
     def get_server_cfg(self):
-        assert False
+        return ServerCfg(self._path)
 
     def get_client_cfg(self):
-        assert False
+        return ClientCfg(self._path)
 
     def get_classes(self):
         return CupsClasses(self._path).get_classes()
@@ -56,18 +59,13 @@ class CupsCfg:
         if error_callback is None:
             error_callback = Util.doNothing
 
-        fullfn = os.path.join(self._path, "ppd")
-        if os.path.exists(fullfn):
-            error_callback("\"%s\" should not exist" % (fullfn))
-
-        fullfn = os.path.join(self._path, "certs")
-        if os.path.exists(fullfn):
-            error_callback("\"%s\" should not exist" % (fullfn))
-
-        fullfn = os.path.join(self._path, "interfaces")
-        if os.path.exists(fullfn):
-            error_callback("\"%s\" should not exist" % (fullfn))
-
-        fullfn = os.path.join(self._path, "log")
-        if os.path.exists(fullfn):
-            error_callback("\"%s\" should not exist" % (fullfn))
+        # we strictly require that the following files and other redundant files do not exist:
+        #   /etc/cups/ppd
+        #   /etc/cups/certs
+        #   /etc/cups/interfaces
+        #   /etc/cups/log
+        fullfnList = []
+        fullfnList += self.get_server_cfg().paths
+        for fullfn in glob.glob(os.path.join(self._path, "**"), recursive=True):
+            if fullfn not in fullfnList:
+                error_callback("\"%s\" should not exist" % (fullfn))
