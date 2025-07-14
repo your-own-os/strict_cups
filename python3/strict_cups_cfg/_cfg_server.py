@@ -31,12 +31,16 @@ class ServerCfg:
 
     def __init__(self, cfg_dir):
         self._cfgPath = os.path.join(cfg_dir, "cupsd.conf")
-        self._buf = pathlib.Path(self._cfgPath).read_text()
+        self._cfgBuf = pathlib.Path(self._cfgPath).read_text()
+
+        self._filesCfgPath = os.path.join(cfg_dir, "cups-files.conf")
+        self._fileCfgBuf = pathlib.Path(self._filesCfgPath).read_text()
 
     @property
     def paths(self):
         return [
-            self._cfgPath
+            self._cfgPath,
+            self._filesCfgPath,
         ]
 
     def is_using_pam(self):
@@ -45,11 +49,30 @@ class ServerCfg:
     def get_log_level(self):
         assert False
 
+    def get_access_log_file(self):
+        m = re.search("^AccessLog\s+(.*)", self._fileCfgBuf, re.M)
+        return m.group(1)
+
+    def get_error_log_file(self):
+        m = re.search("^ErrorLog\s+(.*)", self._fileCfgBuf, re.M)
+        return m.group(1)
+
+    def get_page_log_file(self):
+        m = re.search("^PageLog\s+(.*)", self._fileCfgBuf, re.M)
+        return m.group(1)
+
     def get_listens(self):
         ret = []
-        for m in re.finditer(r"Listen (\S+)", self._buf, re.M):
+        for m in re.finditer(r"Listen (\S+)", self._cfgBuf, re.M):
             ret.append(m.group(1))
         return ret
+
+    def get_system_groups(self):
+        # groups match @SYSTEM in cupsd.conf policy rules
+        m = re.search("^SystemGroup\s+(.*)", self._cfgBuf, re.M)
+        if m is None:
+            return ["root"]
+        return m.group(1).split()
 
     def check(self, auto_fix=False, error_callback=None):
         if error_callback is None:

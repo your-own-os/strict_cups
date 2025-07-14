@@ -22,6 +22,8 @@
 
 
 import os
+import re
+import pathlib
 
 
 class CupsClass:
@@ -44,7 +46,14 @@ class CupsClasses:
         ]
 
     def get_classes(self):
-        assert False
+        ret = []
+        try:
+            # FIXME
+            pathlib.Path(self._path).read_text()
+            ret.append(CupsClass())
+        except FileNotFoundError:
+            pass
+        return ret
 
 
 class CupsPrinters:
@@ -59,4 +68,11 @@ class CupsPrinters:
         ]
 
     def get_printers(self):
-        assert False
+        ret = []
+        try:
+            buf = pathlib.Path(self._path).read_text()
+            for m in re.finditer(r"^<Printer (.*?)>", buf, re.M):
+                ret.append(CupsPrinter())
+        except FileNotFoundError:
+            pass
+        return ret
