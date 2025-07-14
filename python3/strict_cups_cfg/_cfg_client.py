@@ -22,8 +22,8 @@
 
 
 import os
-import re
 import pathlib
+from .util import Util
 
 
 class ClientCfg:
@@ -37,6 +37,12 @@ class ClientCfg:
             self._cfgPath
         ]
 
-    def check(self):
-        if self._basic_check():
-            return
+    def check(self, auto_fix=False, error_callback=None):
+        if error_callback is None:
+            error_callback = Util.doNothing
+
+        if pathlib.Path(self._cfgPath).read_text() != "ServerName /run/cups/cups.sock\n":
+            if auto_fix:
+                pathlib.Path(self._cfgPath).write_text("ServerName /run/cups/cups.sock\n")
+            else:
+                error_callback("\"%s\" has invalid content" % (self._cfgPath))
