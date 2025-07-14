@@ -37,6 +37,12 @@ class CupsClasses:
     def __init__(self, cfg_dir):
         self._path = os.path.join(cfg_dir, "classes.conf")
 
+    @property
+    def paths(self):
+        return [
+            self._path
+        ]
+
     def get_classes(self):
         assert False
 
@@ -45,6 +51,12 @@ class CupsPrinters:
 
     def __init__(self, cfg_dir):
         self._path = os.path.join(cfg_dir, "printers.conf")
+
+    @property
+    def paths(self):
+        return [
+            self._path
+        ]
 
     def get_printers(self):
         assert False

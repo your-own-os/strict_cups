@@ -62,12 +62,14 @@ class CupsCfg:
             error_callback = Util.doNothing
 
         # we strictly require that the following files and other redundant files do not exist:
-        #   /etc/cups/ppd
-        #   /etc/cups/certs
-        #   /etc/cups/interfaces
-        #   /etc/cups/log
+        #   /etc/cups/ppd/***
+        #   /etc/cups/certs/***
+        #   /etc/cups/interfaces/***
+        #   /etc/cups/log/***
         fullfnList = []
         fullfnList += self.get_server_cfg().paths
+        fullfnList += CupsClasses(self._path).paths
+        fullfnList += CupsPrinters(self._path).paths
         for fullfn in glob.glob(os.path.join(self._path, "**"), recursive=True):
             if fullfn not in fullfnList:
                 error_callback("\"%s\" should not exist" % (fullfn))
