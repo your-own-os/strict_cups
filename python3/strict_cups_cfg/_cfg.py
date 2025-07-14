@@ -32,6 +32,8 @@ from ._data import CupsClasses, CupsPrinters
 class CupsCfg:
 
     def __init__(self, version, prefix="/"):
+        assert version.startswith("2.4.")
+
         self._version = version
         self._prefix = prefix
         self._path = os.path.join(self._prefix, "etc", "cups")
