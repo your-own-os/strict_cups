@@ -51,14 +51,23 @@ class ServerCfg:
 
     def get_access_log_file(self):
         m = re.search("^AccessLog\s+(.*)", self._fileCfgBuf, re.M)
+        if m is None:
+            # default value
+            return "/var/log/cups/access_log"
         return m.group(1)
 
     def get_error_log_file(self):
         m = re.search("^ErrorLog\s+(.*)", self._fileCfgBuf, re.M)
+        if m is None:
+            # default value
+            return "/var/log/cups/error_log"
         return m.group(1)
 
     def get_page_log_file(self):
         m = re.search("^PageLog\s+(.*)", self._fileCfgBuf, re.M)
+        if m is None:
+            # default value
+            return "/var/log/cups/page_log"
         return m.group(1)
 
     def get_listens(self):
@@ -71,6 +80,7 @@ class ServerCfg:
         # groups match @SYSTEM in cupsd.conf policy rules
         m = re.search("^SystemGroup\s+(.*)", self._cfgBuf, re.M)
         if m is None:
+            # default value
             return ["root"]
         return m.group(1).split()
 
