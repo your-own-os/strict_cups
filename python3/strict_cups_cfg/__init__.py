@@ -23,14 +23,14 @@
 # THE SOFTWARE.
 
 
-__package__ = 'strict_portage_cfg'
+__package__ = 'strict_cups_cfg'
 
 __version__ = '0.0.1'
 
 __author__ = 'Fpemud <fpemud@sina.com>'
 
 
-from ._portage_cfg_dir import PortageConfigDir
+from ._portage_cfg_dir import CupsConfigDir
 
 from ._make_conf import MakeConf
 from ._repos_conf import ReposConf
@@ -61,7 +61,7 @@ from ._errors import FileFormatError
 
 
 __all__ = [
-    "PortageConfigDir",
+    "CupsConfigDir",
     "MakeConf",
     "ReposConf",
     "RepoPostSyncDir",

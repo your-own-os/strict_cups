@@ -36,11 +36,12 @@ from ._package_use import PackageUse
 from ._sets import Sets
 
 
-class PortageConfigDir:
+class CupsConfigDir:
 
-    def __init__(self, prefix="/"):
+    def __init__(self, version, prefix="/"):
+        self._version = version
         self._prefix = prefix
-        self._path = os.path.join(self._prefix, "etc", "portage")
+        self._path = os.path.join(self._prefix, "etc", "cups")
 
     @property
     def path(self):
@@ -217,10 +218,10 @@ class PortageConfigDir:
         return Sets(prefix=self._prefix)
 
     def create_checker(self, auto_fix=False, error_callback=None):
-        return PortageConfigDirChecker(self, auto_fix, error_callback)
+        return CupsConfigDirChecker(self, auto_fix, error_callback)
 
 
-class PortageConfigDirChecker:
+class CupsConfigDirChecker:
 
     def __init__(self, parent, bAutoFix, errorCallback):
         self._obj = parent
