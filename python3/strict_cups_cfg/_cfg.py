@@ -66,7 +66,7 @@ class CupsCfg:
         #   /etc/cups/certs/***
         #   /etc/cups/interfaces/***
         #   /etc/cups/log/***
-        fullfnList = []
+        fullfnList = [self._path]
         fullfnList += self.get_server_cfg().paths
         fullfnList += CupsClasses(self._path).paths
         fullfnList += CupsPrinters(self._path).paths
