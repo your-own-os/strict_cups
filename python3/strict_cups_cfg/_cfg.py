@@ -56,6 +56,10 @@ class CupsCfg:
         if error_callback is None:
             error_callback = Util.doNothing
 
+        fullfn = os.path.join(self._path, "ppd")
+        if os.path.exists(fullfn):
+            error_callback("\"%s\" should not exist" % (fullfn))
+
         fullfn = os.path.join(self._path, "certs")
         if os.path.exists(fullfn):
             error_callback("\"%s\" should not exist" % (fullfn))
