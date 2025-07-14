@@ -24,15 +24,23 @@
 import os
 import re
 import pathlib
-from ._prototype import ConfigFileBase
-from ._prototype import ConfigFileCheckerBase
 
 
-class MakeConf(ConfigFileBase):
+class CupsFilesConf:
 
     def __init__(self, prefix="/"):
-        super().__init__(os.path.join(prefix, "etc", "portage", "make.conf"),
-                         MakeConfChecker)
+        self._path = os.path.join(prefix, "etc", "cups", "cups-files.conf")
+
+    @property
+    def path(self):
+        return self._path
+
+    def get_listen(self):
+        assert False
+
+    def get_log_level(self):
+        assert False
+
 
     def has_var(self, var_name):
         buf = pathlib.Path(self._path).read_text()
@@ -154,7 +162,7 @@ class MakeConf(ConfigFileBase):
                 f.write("%s=\"%s\"\n" % (var_name, value))
 
 
-class MakeConfChecker(ConfigFileCheckerBase):
+class CupsdConfChecker(ConfigFileCheckerBase):
 
     def __init__(self, parent, bAutoFix, errorCallback):
         super().__init__(parent, bAutoFix, errorCallback)
