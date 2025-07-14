@@ -24,15 +24,14 @@
 import os
 import re
 import pathlib
+from ._util import Util
 
 
 class ServerCfg:
 
     def __init__(self, cfg_dir):
         self._cfgPath = os.path.join(cfg_dir, "cupsd.conf")
-
-    def is_using_pam(self):
-        assert False
+        self._buf = pathlib.Path(self._cfgPath).read_text()
 
     @property
     def paths(self):
@@ -40,19 +39,22 @@ class ServerCfg:
             self._cfgPath
         ]
 
-    def get_listen(self):
+    def is_using_pam(self):
         assert False
 
     def get_log_level(self):
         assert False
 
-    def check(self):
-        # check CHOST variable
-        if self._obj.has_var("CHOST"):
-            self._errorCallback("variable CHOST should not exist in %s" % (self._obj.path))
+    def get_listens(self):
+        ret = []
+        for m in re.finditer(r"Listen (\S+)", self._buf, re.M):
+            ret.append(m.group(1))
+        return ret
 
-        # check/fix DISTDIR variable
-        if self._obj.has_var("DISTDIR"):
-            if not os.path.isdir(self._obj.path):
-                # FIXME
-                pass
+    def check(self, auto_fix=False, error_callback=None):
+        if error_callback is None:
+            error_callback = Util.doNothing
+
+        ret = self.get_listens()
+        if len(ret) > 0 or ret[0] != "/run/cups/cups.sock":
+            error_callback("cupsd should only listens on \"/run/cups/cups.sock\"")
