@@ -23,12 +23,8 @@
 
 import os
 import re
-import time
 import shutil
 import pathlib
-import platform
-import itertools
-import subprocess
 
 
 class Util:
@@ -43,30 +39,6 @@ class Util:
     @staticmethod
     def doNothing(msg):
         pass
-
-    @staticmethod
-    def getTmpPathInPlace(path):
-        path2 = None
-        for i in itertools.count(2):
-            path2 = "%s.%d" % (path, i)
-            if not os.path.exists(path2):
-                return path2
-
-    def getInnerFileFullfn(dirpath, innerFileName):
-        fullfn = os.path.join(dirpath, innerFileName)
-        if not os.path.exists(fullfn):
-            return innerFileName
-        for i in itertools.count(2):
-            fullfn = os.path.join(dirpath, "%s-%d" % (innerFileName, i))
-            if not os.path.exists(fullfn):
-                return fullfn
-
-    @classmethod
-    def safeFileToDir(cls, path, innerFileName):
-        path2 = cls.getTmpPathInPlace(path)
-        os.mkdir(path2)
-        os.rename(path, cls.getInnerFileFullfn(path2, innerFileName))
-        os.rename(path2, path)
 
     @staticmethod
     def fileOrDirGetFileList(path):
@@ -116,22 +88,6 @@ class Util:
         return folders
 
     @staticmethod
-    def getCpuArch():
-        ret = platform.machine()
-        if ret == "x86_64":
-            return "amd64"
-        else:
-            return ret
-
-    @staticmethod
-    def isArchCompatible(targetArch, curArch):
-        if targetArch == curArch:
-            return True
-        if targetArch == "i386" and curArch == "amd64":
-            return True
-        return False
-
-    @staticmethod
     def listStartswith(theList, subList):
         return len(theList) >= len(subList) and theList[:len(subList)] == subList
 
@@ -175,98 +131,8 @@ class Util:
         return 0
 
     @staticmethod
-    def isMount(path):
-        """Like os.path.ismount, but also support bind mounts"""
-        if os.path.ismount(path):
-            return 1
-        a = os.popen("mount")
-        mylines = a.readlines()
-        a.close()
-        for line in mylines:
-            mysplit = line.split()
-            if Util.pathCompare(path, mysplit[2]):
-                return 1
-        return 0
-
-    @staticmethod
     def isInstanceList(obj, *instances):
         for inst in instances:
             if isinstance(obj, inst):
                 return True
         return False
-
-    @staticmethod
-    def cmdCall(cmd, *kargs):
-        # call command to execute backstage job
-        #
-        # scenario 1, process group receives SIGTERM, SIGINT and SIGHUP:
-        #   * callee must auto-terminate, and cause no side-effect
-        #   * caller must be terminated by signal, not by detecting child-process failure
-        # scenario 2, caller receives SIGTERM, SIGINT, SIGHUP:
-        #   * caller is terminated by signal, and NOT notify callee
-        #   * callee must auto-terminate, and cause no side-effect, after caller is terminated
-        # scenario 3, callee receives SIGTERM, SIGINT, SIGHUP:
-        #   * caller detects child-process failure and do appopriate treatment
-
-        ret = subprocess.run([cmd] + list(kargs),
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
-        if ret.returncode > 128:
-            # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
-            time.sleep(1.0)
-        if ret.returncode != 0:
-            print(ret.stdout)
-            ret.check_returncode()
-        return ret.stdout.rstrip()
-
-    @staticmethod
-    def shellCall(cmd):
-        # call command with shell to execute backstage job
-        # scenarios are the same as FmUtil.cmdCall
-
-        ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, text=True)
-        if ret.returncode > 128:
-            # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
-            time.sleep(1.0)
-        if ret.returncode != 0:
-            print(ret.stdout)
-            ret.check_returncode()
-        return ret.stdout.rstrip()
-
-    @staticmethod
-    def cmdCallIgnoreResult(cmd, *kargs):
-        ret = subprocess.run([cmd] + list(kargs),
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
-        if ret.returncode > 128:
-            time.sleep(1.0)
-
-    @staticmethod
-    def portageIsPkgInstalled(rootDir, pkg):
-        dir = os.path.join(rootDir, "var", "db", "pkg", os.path.dirname(pkg))
-        if os.path.exists(dir):
-            for fn in os.listdir(dir):
-                if fn.startswith(os.path.basename(pkg)):
-                    return True
-        return False
-
-    @staticmethod
-    def portageIsPkgName(pkgAtom):
-        return pkgAtom[0] not in ["<", ">", "=", "!", "~"]
-
-    @staticmethod
-    def portagePkgNameFromPkgAtom(pkgAtom):
-        pkgName = pkgAtom
-
-        while pkgName[0] in ["<", ">", "=", "!", "~"]:
-            pkgName = pkgName[1:]
-
-        i = 0
-        while i < len(pkgName):
-            if pkgName[i] == "-" and i < len(pkgName) - 1 and pkgName[i + 1].isdigit():
-                pkgName = pkgName[:i]
-                break
-            i = i + 1
-
-        return pkgName
