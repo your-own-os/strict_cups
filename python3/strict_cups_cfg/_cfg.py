@@ -23,6 +23,7 @@
 
 import os
 from ._util import Util
+from ._data import CupsClasses, CupsPrinters
 
 
 class CupsCfg:
@@ -44,6 +45,12 @@ class CupsCfg:
 
     def get_client_cfg(self):
         assert False
+
+    def get_classes(self):
+        return CupsClasses(self._path).get_classes()
+
+    def get_printers(self):
+        return CupsPrinters(self._path).get_printers()
 
     def check(self, auto_fix=False, error_callback=None):
         if error_callback is None:
