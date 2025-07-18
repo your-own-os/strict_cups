@@ -30,7 +30,7 @@ __version__ = '0.0.1'
 __author__ = 'Fpemud <fpemud@sina.com>'
 
 
-from ._cups_cfg import CupsCfg
+from ._cfg import CupsCfg
 
 from ._errors import FileFormatError
 
