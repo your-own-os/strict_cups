@@ -30,6 +30,27 @@ import pathlib
 class Util:
 
     @staticmethod
+    def readValidLines(path):
+        lineList = pathlib.Path(path).read_text().split()
+        lineList = [x.strip() for x in lineList]
+        lineList = [x for x in lineList if x != "" and not x.startswith("#")]
+        return lineList
+
+    @staticmethod
+    def readValidLinesBuf(path):
+        return "\n".join(Util.readValidLines(path))
+
+    @staticmethod
+    def parseSize(sizeStr):
+        if sizeStr.endswith("k"):
+            return int(sizeStr[:-1]) * 1024
+        if sizeStr.endswith("m"):
+            return int(sizeStr[:-1]) * 1024 * 1024
+        if sizeStr.endswith("g"):
+            return int(sizeStr[:-1]) * 1024 * 1024 * 1024
+        assert False
+
+    @staticmethod
     def forceRemoveFromList(lst, element):
         try:
             lst.remove(element)
