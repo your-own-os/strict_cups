@@ -105,6 +105,8 @@ class ServerCfg:
     def get_listens(self):
         ret = []
         for m in re.finditer(r"Listen (\S+)", self._cfgBuf, re.M):
+            if m.group(1) in ret:
+                raise FileFormatError("duplicate value \"%s\" in Listen directive" % (m.group(1)))
             ret.append(m.group(1))
         return ret
 
@@ -119,6 +121,8 @@ class ServerCfg:
     def get_policies(self):
         ret = []
         for m in re.finditer(r"<Policy\s+(\S+)>", self._cfgBuf, re.M):
+            if m.group(1) in ret:
+                raise FileFormatError("duplicate policy \"%s\"" % (m.group(1)))
             ret.append(m.group(1))
         return ret
 
@@ -216,6 +220,8 @@ class ServerCfg:
             m2 = re.search("Require user (.*)", m.group(1), re.M)
             if m2 is not None:
                 for m3 in re.finditer(r"@(\S+)", m2.group(1)):
+                    if m3.group(1) in ret:
+                        raise FileFormatError("duplicate user \"%s\"" % (m3.group(1)))
                     ret[key].append(m3.group(1))
 
         return ret
