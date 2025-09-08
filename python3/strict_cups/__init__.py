@@ -23,7 +23,7 @@
 # THE SOFTWARE.
 
 
-__package__ = 'strict_cups_cfg'
+__package__ = 'strict_cups'
 
 __version__ = '0.0.1'
 
