@@ -7,7 +7,7 @@ import distutils.util
 from setuptools import setup, find_packages
 
 # package metadata
-__package__ = 'strict_cups_cfg'
+__package__ = 'strict_cups'
 __version__ = '0.0.1'
 __author__ = 'Fpemud <fpemud@sina.com>'
 
@@ -21,10 +21,10 @@ if not platform.startswith('linux'):
 setup(
     name=__package__,
     version=__version__,
-    description="Python module for strictly manipulating CUPS config files.",
+    description="Python module for manipulating CUPS configuration in a strict manner.",
     author=email.utils.parseaddr(__author__)[0],
     author_email=email.utils.parseaddr(__author__)[1],
-    url='https://gitee.com/your-own-os/strict_cups_cfg',
+    url='https://gitee.com/your-own-os/strict_cups',
     license='GNU General Public License (GPL)',
     platforms=['Linux'],
     classifiers=[
