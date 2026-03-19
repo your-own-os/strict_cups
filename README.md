@@ -1,4 +1,17 @@
-# gstage4
-A python module for buildling stage4 of Gentoo Linux
+# strict_cups
 
-*. 只能有1个queue?
+Python module for manipulating CUPS configuration in a strict manner.
+
+## Installation
+
+```bash
+pip install strict_cups
+```
+
+## Usage
+
+TODO
+
+## License
+
+GNU General Public License (GPL)
